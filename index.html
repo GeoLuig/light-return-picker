@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reading the ray: the Light-Return Picker for single-click 3D point measurement on trained Gaussian Splatting models.">
+  <meta property="og:title" content="Reading the ray: the Light-Return Picker">
+  <meta property="og:description" content="Single-click 3D point measurement on trained Gaussian Splatting models.">
+  <title>Reading the ray: the Light-Return Picker</title>
+  <link rel="icon" type="image/svg+xml" href="./static/images/favicon.svg">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <script>document.documentElement.classList.add("js");</script>
+  <script defer src="./static/js/index.js"></script>
+</head>
+<body>
+
+<section class="hero publication-header">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="publication-title">Reading the ray: the Light-Return Picker<br class="br-wide">
+        for single-click 3D point measurement<br class="br-wide">
+        on trained Gaussian Splatting models</h1>
+      <div class="publication-authors">
+        <span class="author-block">Luigi Barazzetti</span>
+      </div>
+      <div class="publication-affiliation">
+        <span class="author-block">Politecnico di Milano</span>
+      </div>
+
+      <div class="publication-links">
+        <a class="button is-rounded is-dark link-button" href="./static/pdf/Barazzetti_2026_Reading_the_ray_preprint.pdf">
+          <span class="icon"><img src="./static/icons/file-pdf.svg" alt="" width="14" height="18"></span>
+          <span>Preprint</span>
+        </a>
+        <a class="button is-rounded is-dark link-button" href="https://github.com/GeoLuig/RayPick">
+          <span class="icon"><img src="./static/icons/github.svg" alt="" width="18" height="18"></span>
+          <span>Code</span>
+        </a>
+        <a class="button is-rounded is-dark link-button" href="./datasets.html">
+          <span class="icon"><img src="./static/icons/database.svg" alt="" width="16" height="18"></span>
+          <span>Data</span>
+        </a>
+        <a class="button is-rounded is-dark link-button" href="#citation">
+          <span class="icon"><img src="./static/icons/quote-left.svg" alt="" width="18" height="18"></span>
+          <span>Citation</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="teaser">
+  <div class="container teaser-container">
+    <!-- teaser v9 (720p copy of the Full HD master, 1280 x 720, 30 fps, silent) -->
+    <video id="teaser" class="teaser-video" autoplay muted loop playsinline preload="auto"
+           poster="./static/images/teaser_v9_poster.jpg" width="1280" height="720">
+      <source src="./static/videos/teaser_v9_720p.mp4" type="video/mp4">
+    </video>
+    <p class="teaser-caption">Where does a click land on a Gaussian Splatting model?</p>
+  </div>
+</section>
+
+<section class="section reveal" id="abstract">
+  <div class="container narrow">
+    <h2 class="section-title">Abstract</h2>
+    <p class="body-text">Gaussian Splatting was introduced for novel view synthesis, but photogrammetric, mobile mapping, geospatial, and modeling software now let users take coordinates on these models, often without documenting how the picked point is computed. A point is measured by clicking on the rendered image, but the click defines only a viewing ray: since the model has no explicit surface, the software must choose a depth among the semi-transparent primitives along the ray. Is the point then measured by the user or decided by the software? Does a wrong point depend on the view or on the model? And can the user tell, at the moment of the click, whether the point can be trusted?</p>
+    <p class="body-text">This paper proposes the Light-Return Picker, a single-click method that reads the light returned by the primitives around the click, organizes it into candidate layers, intersects the best-supported one with the ray, and reports the evidence behind each point. It works on any trained model and has no metric parameters to set. The method was tested on 22 models of objects and scenes of different type and size, 17 of them released as a public benchmark, to verify the metric accuracy that can be achieved and to understand whether, and how, a Gaussian Splatting model can be used for metric applications. The results show that accurate measurements are possible, but not everywhere: the accuracy changes from one model to another and within the same model, and the user cannot see it in the rendered view. A click is a query to the model rather than an observation of the object.</p>
+  </div>
+</section>
+
+<section class="section reveal" id="representations">
+  <div class="container wide">
+    <h2 class="section-title">Three representations, one click</h2>
+    <div class="trio">
+      <figure class="trio-item">
+        <img src="./static/images/tre_nuvola.webp" alt="Point cloud with the clicked ray" width="1280" height="720" loading="lazy" decoding="async">
+        <figcaption><strong>Point cloud</strong> — the click takes the closest point.</figcaption>
+      </figure>
+      <figure class="trio-item">
+        <img src="./static/images/tre_mesh.webp" alt="Mesh with the clicked ray" width="1280" height="720" loading="lazy" decoding="async">
+        <figcaption><strong>Mesh</strong> — the click meets the surface.</figcaption>
+      </figure>
+      <figure class="trio-item">
+        <img src="./static/images/tre_gs.webp" alt="Gaussian Splatting model with the clicked ray" width="1280" height="720" loading="lazy" decoding="async">
+        <figcaption><strong>Gaussian Splatting model</strong> — ?</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="problem">
+  <div class="container wide">
+    <h2 class="section-title">The problem: where does a pick land?</h2>
+    <figure class="figure-full">
+      <img src="./static/images/fig_problem_v8.webp" alt="Reconstruction of a real click on the Monument dataset"
+           width="2000" height="1019" loading="lazy" decoding="async">
+      <figcaption class="narrow">The click shown in the video, on the Monument dataset: the Gaussians crossed by the ray, seen from above (top),
+        and the light they return (bottom). Only 25% of the pixel color comes from the stone surface (1), and 63% from
+        primitives up to 2.7&nbsp;m behind it (2, 3). The Light-Return Picker (LRP) and a threshold of about 30% on the
+        accumulated opacity, sampled in the pixels around the click, return the stone, while a threshold of 50% on the clicked
+        pixel stops 2.1&nbsp;m behind it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section reveal" id="raypick">
+  <div class="container wide">
+    <h2 class="section-title">RayPick</h2>
+    <figure class="figure-full">
+      <img src="./static/images/raypick_app_v6.webp" alt="RayPick with a Gaussian Splatting model of a church facade and the measured points"
+           width="2000" height="968" loading="lazy" decoding="async">
+      <figcaption class="narrow">RayPick, the open-source application developed in this work: the six picking methods on the same click,
+        the light along the clicked ray, and the distance of each point from the reference point cloud and mesh, in multiples of the target metric threshold &epsilon;.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section reveal" id="datasets">
+  <div class="container wide">
+    <h2 class="section-title">Datasets</h2>
+    <figure class="figure-full">
+      <img src="./static/images/collage_dataset_19.webp" alt="The 19 scenes of the 22 models used in the tests"
+           width="2200" height="2353" loading="lazy" decoding="async">
+      <figcaption class="narrow">The 19 scenes of the 22 models used in the tests. Reference: photogrammetry (P),
+        SLAM (S), terrestrial laser scanning (L), exact geometry (E).</figcaption>
+    </figure>
+    <p class="narrow body-text">Fifteen of the 19 datasets are publicly available and form the Gaussian Splatting
+      Picker Benchmark (GSPB).</p>
+    <div class="publication-links">
+      <a class="button is-rounded is-dark link-button" href="./datasets.html">
+        <span class="icon"><img src="./static/icons/database.svg" alt="" width="16" height="18"></span>
+        <span>Browse the datasets</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="citation">
+  <div class="container narrow">
+    <h2 class="section-title">Citation</h2>
+    <p class="body-text">If you use the Light-Return Picker, the RayPick app or the GSPB datasets, please cite:</p>
+    <div class="bibtex">
+      <button class="copy-button" type="button" id="copy-bibtex" aria-label="Copy the BibTeX entry">Copy</button>
+<pre id="bibtex-text"><code>@misc{barazzetti_raypick,
+  author    = {Barazzetti, Luigi},
+  title     = {Reading the ray: the Light-Return Picker for single-click 3D point measurement on trained Gaussian Splatting models},
+  year      = {2026},
+  note      = {Preprint},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25659678}
+}</code></pre>
+    </div>
+    <p class="body-text">Preprint on Zenodo: <a href="https://doi.org/10.5281/zenodo.25659678">doi:10.5281/zenodo.25659678</a></p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container narrow has-text-centered">
+    <p>This page is adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page
+      template, licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+      Commons Attribution-ShareAlike 4.0 International License</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>

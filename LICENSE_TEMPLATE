@@ -1,0 +1,30 @@
+Template of this page: Nerfies project page
+Source: https://github.com/nerfies/nerfies.github.io (commit 657409a62d59a93163872c0e4921cf651b987810, 16 Dec 2022)
+
+The template repository has no LICENSE file; its README states the licence. Text copied from README.md:
+
+  # Website License
+  This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License.
+  (http://creativecommons.org/licenses/by-sa/4.0/)
+
+And from the footer of the template's index.html:
+
+  This website is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License.
+  This means you are free to borrow the source code of this website, we just ask that you link back to
+  this page in the footer. Please remember to remove the analytics code included in the header of the
+  website which you do not want on your website.
+
+Full legal code of the licence: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+How this page complies:
+- the footer of index.html links back to https://github.com/nerfies/nerfies.github.io and names the licence;
+- as an adaptation under ShareAlike, the page code (index.html, static/css/index.css, static/js/index.js) is
+  distributed under the same licence, CC BY-SA 4.0;
+- the analytics code (Google Analytics, gtag.js) has been removed, together with every other external request.
+
+Third-party files kept locally, each under its own licence:
+- static/css/bulma.min.css: Bulma 0.9.1, MIT License (header of the file), copied from the template;
+- static/icons/*.svg: Font Awesome Free 5.15.1 icons, CC BY 4.0 (static/icons/LICENSE_FontAwesome.txt),
+  path data taken from the template's static/js/fontawesome.all.min.js;
+- static/fonts/*.woff2: Roboto and Roboto Mono, Apache License 2.0 (static/fonts/LICENSE_Roboto.txt).
+The images and the video are by the author of the article and are not covered by the template licence.
